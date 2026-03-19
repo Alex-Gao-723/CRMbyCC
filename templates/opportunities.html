@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CRM 系统 - 商机管理</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif;
+            background: #f5f7fa;
+            min-height: 100vh;
+        }
+        
+        /* 侧边栏 */
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 250px;
+            height: 100vh;
+            background: linear-gradient(180deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px 0;
+            z-index: 100;
+        }
+        .sidebar-logo {
+            text-align: center;
+            padding: 0 20px 30px;
+            border-bottom: 1px solid rgba(255,255,255,0.2);
+        }
+        .sidebar-logo h2 {
+            font-size: 1.5em;
+        }
+        .nav-menu {
+            padding: 20px 0;
+        }
+        .nav-item {
+            padding: 15px 30px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .nav-item:hover, .nav-item.active {
+            background: rgba(255,255,255,0.15);
+            border-left: 3px solid white;
+        }
+        .user-info {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            padding: 20px;
+            border-top: 1px solid rgba(255,255,255,0.2);
+        }
+        .user-info .name {
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        .user-info .role {
+            font-size: 0.85em;
+            opacity: 0.8;
+        }
+        .logout-btn {
+            margin-top: 10px;
+            padding: 8px 15px;
+            background: rgba(255,255,255,0.2);
+            border: none;
+            border-radius: 5px;
+            color: white;
+            cursor: pointer;
+            width: 100%;
+        }
+        
+        /* 主内容区 */
+        .main-content {
+            margin-left: 250px;
+            padding: 30px;
+        }
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+        .header h1 {
+            color: #333;
+            font-size: 1.8em;
+        }
+        
+        /* 按钮 */
+        .btn {
+            padding: 12px 25px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.95em;
+            transition: all 0.3s;
+        }
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+        }
+        .btn-small {
+            padding: 6px 12px;
+            font-size: 0.85em;
+        }
+        .btn-success { background: linear-gradient(135deg, #4caf50 0%, #2e7d32 100%); }
+        .btn-danger { background: linear-gradient(135deg, #f44336 0%, #c62828 100%); }
+        .btn-warning { background: linear-gradient(135deg, #ff9800 0%, #ef6c00 100%); }
+        
+        /* 表格 */
+        .table-container {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        th, td {
+            padding: 15px 12px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+        th {
+            color: #666;
+            font-weight: 500;
+            background: #fafafa;
+        }
+        tr:hover {
+            background: #f5f5f5;
+        }
+        .status-badge {
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.85em;
+        }
+        .status-new { background: #e3f2fd; color: #1976d2; }
+        .status-reviewing { background: #fff3e0; color: #f57c00; }
+        .status-approved { background: #e8f5e9; color: #388e3c; }
+        .status-online { background: #f3e5f5; color: #7b1fa2; }
+        .status-closed { background: #fafafa; color: #616161; }
+        .priority-high { color: #f44336; font-weight: bold; }
+        .priority-medium { color: #ff9800; }
+        .priority-low { color: #4caf50; }
+        
+        /* 弹窗 */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        .modal.active {
+            display: flex;
+        }
+        .modal-content {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            width: 90%;
+            max-width: 600px;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        .modal-header h3 {
+            color: #333;
+        }
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 1.5em;
+            cursor: pointer;
+            color: #666;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 500;
+        }
+        input, select, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1em;
+            font-family: inherit;
+        }
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+        .form-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+            margin-top: 20px;
+        }
+        .btn-cancel {
+            background: #e0e0e0;
+            color: #333;
+        }
+        
+        /* 详情弹窗 */
+        .detail-section {
+            margin-bottom: 20px;
+        }
+        .detail-section h4 {
+            color: #667eea;
+            margin-bottom: 10px;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 5px;
+        }
+        .detail-row {
+            display: flex;
+            margin-bottom: 10px;
+        }
+        .detail-label {
+            width: 120px;
+            color: #666;
+        }
+        .detail-value {
+            flex: 1;
+            color: #333;
+        }
+    </style>
+</head>
+<body>
+    <!-- 侧边栏 -->
+    <div class="sidebar">
+        <div class="sidebar-logo">
+            <h2>🗡️ CRM 系统</h2>
+        </div>
+        <div class="nav-menu">
+            <div class="nav-item" onclick="goTo('/dashboard')">
+                <span>📊</span> 仪表盘
+            </div>
+            <div class="nav-item active" onclick="goTo('/opportunities')">
+                <span>💼</span> 商机管理
+            </div>
+            <div class="nav-item" onclick="goTo('/projects')">
+                <span>🚀</span> 项目管理
+            </div>
+            <div class="nav-item" id="reviewNav" onclick="goTo('/reviews')" style="display:none">
+                <span>✅</span> 评审中心
+            </div>
+            <div class="nav-item" id="userNav" onclick="goTo('/users')" style="display:none">
+                <span>👥</span> 用户管理
+            </div>
+        </div>
+        
+        <div class="user-info">
+            <div class="name" id="userName">加载中...</div>
+            <div class="role" id="userRole"></div>
+            <button class="logout-btn" onclick="logout()">退出登录</button>
+        </div>
+    </div>
+    
+    <!-- 主内容 -->
+    <div class="main-content">
+        <div class="header">
+            <h1>商机管理</h1>
+            <button class="btn" onclick="openModal()">+ 新增商机</button>
+        </div>
+        
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>商机标题</th>
+                        <th>客户</th>
+                        <th>预计金额</th>
+                        <th>优先级</th>
+                        <th>状态</th>
+                        <th>所属销售</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody id="oppTable">
+                    <tr>
+                        <td colspan="8" style="text-align:center;padding:50px;color:#999">加载中...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+    
+    <!-- 新增/编辑弹窗 -->
+    <div class="modal" id="oppModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modalTitle">新增商机</h3>
+                <button class="close-btn" onclick="closeModal()">×</button>
+            </div>
+            <form id="oppForm" onsubmit="handleSubmit(event)">
+                <input type="hidden" id="oppId">
+                
+                <div class="form-group">
+                    <label>商机标题 *</label>
+                    <input type="text" id="title" required placeholder="请输入商机标题">
+                </div>
+                
+                <div class="form-group">
+                    <label>客户名称 *</label>
+                    <input type="text" id="customerName" required placeholder="请输入客户名称">
+                </div>
+                
+                <div class="form-group">
+                    <label>客户联系方式</label>
+                    <input type="text" id="customerContact" placeholder="电话/邮箱/微信">
+                </div>
+                
+                <div class="form-group">
+                    <label>预计金额 (元)</label>
+                    <input type="number" id="expectedAmount" min="0" step="0.01" placeholder="0.00">
+                </div>
+                
+                <div class="form-group">
+                    <label>预计成交日期</label>
+                    <input type="date" id="expectedCloseDate">
+                </div>
+                
+                <div class="form-group">
+                    <label>优先级</label>
+                    <select id="priority">
+                        <option value="high">高</option>
+                        <option value="medium" selected>中</option>
+                        <option value="low">低</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label>商机描述</label>
+                    <textarea id="description" placeholder="详细描述商机内容..."></textarea>
+                </div>
+                
+                <div class="form-actions">
+                    <button type="button" class="btn btn-cancel" onclick="closeModal()">取消</button>
+                    <button type="submit" class="btn">保存</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <!-- 详情弹窗 -->
+    <div class="modal" id="detailModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>商机详情</h3>
+                <button class="close-btn" onclick="closeDetailModal()">×</button>
+            </div>
+            
+            <div id="detailContent"></div>
+        </div>
+    </div>
+
+    <script>
+        let currentUser = null;
+        let opportunities = [];
+        
+        const roleMap = { 'admin': '管理员', 'manager': '经理', 'sales': '销售' };
+        const statusMap = {
+            'new': '新建', 'reviewing': '评审中', 'approved': '已通过',
+            'rejected': '已拒绝', 'online': '已上线', 'closed': '已关闭'
+        };
+        const statusClass = {
+            'new': 'status-new', 'reviewing': 'status-reviewing', 'approved': 'status-approved',
+            'online': 'status-online', 'closed': 'status-closed'
+        };
+        const priorityMap = { 'high': '高', 'medium': '中', 'low': '低' };
+        const priorityClass = { 'high': 'priority-high', 'medium': 'priority-medium', 'low': 'priority-low' };
+        
+        async function loadUser() {
+            const res = await fetch('/crm/api/me');
+            currentUser = await res.json();
+            document.getElementById('userName').textContent = currentUser.username;
+            document.getElementById('userRole').textContent = roleMap[currentUser.role] || currentUser.role;
+            
+            if (currentUser.role === 'admin' || currentUser.role === 'manager') {
+                document.getElementById('reviewNav').style.display = 'flex';
+            }
+            if (currentUser.role === 'admin') {
+                document.getElementById('userNav').style.display = 'flex';
+            }
+        }
+        
+        async function loadOpportunities() {
+            const res = await fetch('/crm/api/opportunities');
+            opportunities = await res.json();
+            renderTable();
+        }
+        
+        function renderTable() {
+            const tbody = document.getElementById('oppTable');
+            if (opportunities.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;padding:50px;color:#999">暂无商机数据</td></tr>';
+                return;
+            }
+            
+            tbody.innerHTML = opportunities.map(o => {
+                let actions = '';
+                
+                // 根据状态和角色显示不同操作
+                if (o.status === 'new' && (o.sales_id === currentUser.id || currentUser.role !== 'sales')) {
+                    actions += `<button class="btn btn-small btn-warning" onclick="submitForReview(${o.id})">提交评审</button> `;
+                }
+                if (o.status === 'approved' && currentUser.role !== 'sales') {
+                    actions += `<button class="btn btn-small btn-success" onclick="launchProject(${o.id})">上线</button> `;
+                }
+                if (currentUser.role === 'admin') {
+                    actions += `<button class="btn btn-small btn-danger" onclick="deleteOpportunity(${o.id})">删除</button>`;
+                }
+                
+                return `
+                    <tr>
+                        <td>#${o.id}</td>
+                        <td><a href="#" onclick="showDetail(${o.id});return false">${o.title}</a></td>
+                        <td>${o.customer_name}</td>
+                        <td>¥${o.expected_amount?.toLocaleString() || 0}</td>
+                        <td class="${priorityClass[o.priority]}">${priorityMap[o.priority]}</td>
+                        <td><span class="status-badge ${statusClass[o.status]}">${statusMap[o.status]}</span></td>
+                        <td>${o.sales_name}</td>
+                        <td>${actions}</td>
+                    </tr>
+                `;
+            }).join('');
+        }
+        
+        function openModal() {
+            document.getElementById('oppForm').reset();
+            document.getElementById('oppId').value = '';
+            document.getElementById('modalTitle').textContent = '新增商机';
+            document.getElementById('oppModal').classList.add('active');
+        }
+        
+        function closeModal() {
+            document.getElementById('oppModal').classList.remove('active');
+        }
+        
+        function closeDetailModal() {
+            document.getElementById('detailModal').classList.remove('active');
+        }
+        
+        async function handleSubmit(e) {
+            e.preventDefault();
+            const data = {
+                title: document.getElementById('title').value,
+                customer_name: document.getElementById('customerName').value,
+                customer_contact: document.getElementById('customerContact').value,
+                expected_amount: parseFloat(document.getElementById('expectedAmount').value) || 0,
+                expected_close_date: document.getElementById('expectedCloseDate').value,
+                priority: document.getElementById('priority').value,
+                description: document.getElementById('description').value
+            };
+            
+            const res = await fetch('/crm/api/opportunities', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            });
+            
+            const result = await res.json();
+            if (result.success) {
+                closeModal();
+                loadOpportunities();
+            } else {
+                alert(result.message);
+            }
+        }
+        
+        async function submitForReview(id) {
+            if (!confirm('确定要提交此商机进行评审吗？')) return;
+            
+            const res = await fetch(`/api/opportunities/${id}/status`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ status: 'reviewing' })
+            });
+            
+            const result = await res.json();
+            if (result.success) {
+                loadOpportunities();
+            } else {
+                alert(result.message);
+            }
+        }
+        
+        async function launchProject(id) {
+            const projectName = prompt('请输入项目名称：');
+            if (!projectName) return;
+            
+            const res = await fetch(`/api/opportunities/${id}/launch`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ project_name: projectName })
+            });
+            
+            const result = await res.json();
+            if (result.success) {
+                loadOpportunities();
+            } else {
+                alert(result.message);
+            }
+        }
+        
+        async function deleteOpportunity(id) {
+            if (!confirm('确定要删除此商机吗？此操作不可恢复。')) return;
+            
+            const res = await fetch(`/api/opportunities/${id}`, {
+                method: 'DELETE'
+            });
+            
+            const result = await res.json();
+            if (result.success) {
+                loadOpportunities();
+            } else {
+                alert(result.message);
+            }
+        }
+        
+        async function showDetail(id) {
+            const res = await fetch(`/api/opportunities/${id}`);
+            const data = await res.json();
+            
+            if (!data.opportunity) {
+                alert('商机不存在');
+                return;
+            }
+            
+            const o = data.opportunity;
+            document.getElementById('detailContent').innerHTML = `
+                <div class="detail-section">
+                    <h4>基本信息</h4>
+                    <div class="detail-row"><div class="detail-label">商机标题：</div><div class="detail-value">${o.title}</div></div>
+                    <div class="detail-row"><div class="detail-label">客户名称：</div><div class="detail-value">${o.customer_name}</div></div>
+                    <div class="detail-row"><div class="detail-label">联系方式：</div><div class="detail-value">${o.customer_contact || '-'}</div></div>
+                    <div class="detail-row"><div class="detail-label">预计金额：</div><div class="detail-value">¥${o.expected_amount?.toLocaleString() || 0}</div></div>
+                    <div class="detail-row"><div class="detail-label">预计成交：</div><div class="detail-value">${o.expected_close_date || '-'}</div></div>
+                    <div class="detail-row"><div class="detail-label">优先级：</div><div class="detail-value ${priorityClass[o.priority]}">${priorityMap[o.priority]}</div></div>
+                    <div class="detail-row"><div class="detail-label">当前状态：</div><div class="detail-value"><span class="status-badge ${statusClass[o.status]}">${statusMap[o.status]}</span></div></div>
+                    <div class="detail-row"><div class="detail-label">所属销售：</div><div class="detail-value">${o.sales_name}</div></div>
+                </div>
+                
+                <div class="detail-section">
+                    <h4>商机描述</h4>
+                    <p>${o.description || '暂无描述'}</p>
+                </div>
+                
+                ${data.reviews?.length > 0 ? `
+                <div class="detail-section">
+                    <h4>评审记录</h4>
+                    ${data.reviews.map(r => `
+                        <div class="detail-row">
+                            <div class="detail-label">${r.reviewer_name}</div>
+                            <div class="detail-value">
+                                ${r.decision === 'approved' ? '✅ 通过' : '❌ 拒绝'}
+                                ${r.comment ? `- ${r.comment}` : ''}
+                                <small>(${new Date(r.created_at).toLocaleString('zh-CN')})</small>
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+                ` : ''}
+            `;
+            
+            document.getElementById('detailModal').classList.add('active');
+        }
+        
+        function goTo(url) {
+            window.location.href = url;
+        }
+        
+        async function logout() {
+            await fetch('/crm/api/logout', { method: 'POST' });
+            window.location.href = '/crm/login';
+        }
+        
+        loadUser();
+        loadOpportunities();
+    </script>
+</body>
+</html>
