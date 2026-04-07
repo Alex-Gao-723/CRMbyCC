@@ -107,9 +107,19 @@ def get_db():
 @app.route(URL_PREFIX + '/login', methods=['GET', 'POST'])
 def login():
     if request.method == 'POST':
-        data = request.get_json()
-        username = data.get('username')
-        password = data.get('password')
+        # 支持JSON和表单数据
+        if request.is_json:
+            data = request.get_json()
+            username = data.get('username', '')
+            password = data.get('password', '')
+        else:
+            username = request.form.get('username', '')
+            password = request.form.get('password', '')
+
+        if not username or not password:
+            if request.is_json:
+                return jsonify({'success': False, 'message': '用户名和密码不能为空'}), 400
+            return redirect(URL_PREFIX + '/login')
 
         conn = get_db()
         c = conn.cursor()
@@ -124,11 +134,16 @@ def login():
             session['user_id'] = user['id']
             session['username'] = user['username']
             session['role'] = user['role']
-            return jsonify({'success': True, 'redirect': URL_PREFIX + '/dashboard'})
-        else:
-            return jsonify({'success': False, 'message': '用户名或密码错误'}), 401
 
-    return render_template('login_v2.html', url_prefix=URL_PREFIX)
+            if request.is_json:
+                return jsonify({'success': True, 'redirect': URL_PREFIX + '/dashboard'})
+            return redirect(URL_PREFIX + '/dashboard')
+        else:
+            if request.is_json:
+                return jsonify({'success': False, 'message': '用户名或密码错误'}), 401
+            return render_template('login_v2.html', url_prefix=URL_PREFIX, error='用户名或密码错误')
+
+    return render_template('login_v2.html', url_prefix=URL_PREFIX, error=None)
 
 @app.route(URL_PREFIX + '/logout')
 def logout():

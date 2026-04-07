@@ -101,19 +101,23 @@
                     <strong>演示账号</strong><br>
                     账号: <code>admin</code> 密码: <code>admin123</code>
                 </div>
-                <div class="alert alert-danger error-alert" id="errorAlert"></div>
-                <form id="loginForm" onsubmit="handleLogin(event)">
+                {% if error %}
+                <div class="alert alert-danger" style="border-radius: 8px; margin-bottom: 20px;">
+                    {{ error }}
+                </div>
+                {% endif %}
+                <form method="POST" action="{{ url_prefix }}/login">
                     <input
                         type="text"
                         class="form-control"
-                        id="username"
+                        name="username"
                         placeholder="用户名"
                         required
                         autocomplete="off">
                     <input
                         type="password"
                         class="form-control"
-                        id="password"
+                        name="password"
                         placeholder="密码"
                         required
                         autocomplete="off">
@@ -123,70 +127,14 @@
         </div>
     </div>
 
+    <!-- 简单表单提交，无需JavaScript -->
     <script>
-        const URL_PREFIX = '{{ url_prefix }}';
-
-        async function handleLogin(event) {
-            event.preventDefault();
-
-            const username = document.getElementById('username').value.trim();
-            const password = document.getElementById('password').value;
-
-            if (!username || !password) {
-                showError('请输入用户名和密码');
-                return;
-            }
-
-            const button = event.target.querySelector('button[type="submit"]');
+        // 可选：防止重复提交
+        document.querySelector('form').addEventListener('submit', function() {
+            const button = this.querySelector('button[type="submit"]');
             button.disabled = true;
             button.textContent = '登录中...';
-
-            try {
-                const response = await fetch(URL_PREFIX + '/api/login', {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'Accept': 'application/json'
-                    },
-                    credentials: 'same-origin',
-                    body: JSON.stringify({
-                        username: username,
-                        password: password
-                    })
-                });
-
-                if (!response.ok) {
-                    showError('网络错误: ' + response.status);
-                    button.disabled = false;
-                    button.textContent = '登 录';
-                    return;
-                }
-
-                const data = await response.json();
-
-                if (data.success) {
-                    window.location.href = URL_PREFIX + '/dashboard';
-                } else {
-                    showError(data.message || '登录失败');
-                    button.disabled = false;
-                    button.textContent = '登 录';
-                }
-            } catch (error) {
-                console.error('Login error:', error);
-                showError('登录失败: ' + error.message);
-                button.disabled = false;
-                button.textContent = '登 录';
-            }
-        }
-
-        function showError(msg) {
-            const alert = document.getElementById('errorAlert');
-            alert.textContent = msg;
-            alert.style.display = 'block';
-            setTimeout(() => {
-                alert.style.display = 'none';
-            }, 5000);
-        }
+        });
     </script>
 </body>
 </html>
