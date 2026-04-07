@@ -9,7 +9,13 @@ import os
 
 app = Flask(__name__)
 app.secret_key = secrets.token_hex(32)
-CORS(app)
+
+# 配置CORS
+CORS(app,
+     origins=["http://127.0.0.1:8723", "http://localhost:8723", "http://192.0.2.2:8723"],
+     supports_credentials=True,
+     allow_headers=["Content-Type", "Accept"],
+     methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"])
 
 URL_PREFIX = '/crm'
 DB_PATH = './data_v2.db'
