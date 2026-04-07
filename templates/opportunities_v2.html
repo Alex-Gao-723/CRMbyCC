@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>商机管理 - CRM 管理系统</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.7.2/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background: #f8f9fa;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        .sidebar {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            min-height: 100vh;
+            padding: 20px;
+            position: fixed;
+            width: 250px;
+            left: 0;
+            top: 0;
+            overflow-y: auto;
+            box-shadow: 2px 0 10px rgba(0, 0, 0, 0.1);
+        }
+        .sidebar-logo {
+            font-size: 20px;
+            font-weight: bold;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        .sidebar a {
+            display: block;
+            color: rgba(255, 255, 255, 0.8);
+            padding: 12px 15px;
+            margin-bottom: 8px;
+            border-radius: 8px;
+            text-decoration: none;
+            transition: all 0.3s;
+        }
+        .sidebar a:hover,
+        .sidebar a.active {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+        }
+        .main-content {
+            margin-left: 250px;
+            padding: 30px;
+        }
+        .top-bar {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        }
+        .top-bar-left {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        .logout-btn {
+            background: #ff6b6b;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+        .logout-btn:hover {
+            background: #ff5252;
+        }
+        .btn-new {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        .btn-new:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+        .opp-card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            border-left: 5px solid #667eea;
+            transition: all 0.3s;
+        }
+        .opp-card:hover {
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+        }
+        .opp-card.online { border-left-color: #28a745; }
+        .opp-card.closed { border-left-color: #dc3545; }
+        .opp-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 15px;
+        }
+        .opp-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 5px;
+        }
+        .opp-customer {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+        .opp-status {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        .status-new { background: #e7f3ff; color: #0066cc; }
+        .status-online { background: #e6ffed; color: #22863a; }
+        .status-closed { background: #ffeaea; color: #cb2431; }
+        .opp-info {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-bottom: 15px;
+            font-size: 14px;
+        }
+        .info-item {
+            color: #666;
+        }
+        .info-label {
+            font-weight: 600;
+            color: #333;
+        }
+        .opp-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .btn-action {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .btn-edit {
+            background: #007bff;
+            color: white;
+        }
+        .btn-edit:hover {
+            background: #0056b3;
+        }
+        .btn-launch {
+            background: #28a745;
+            color: white;
+        }
+        .btn-launch:hover {
+            background: #1e7e34;
+        }
+        .btn-delete {
+            background: #dc3545;
+            color: white;
+        }
+        .btn-delete:hover {
+            background: #c82333;
+        }
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+        .modal-overlay.active {
+            display: flex;
+        }
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+        }
+        .modal-header {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: #999;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+            font-size: 14px;
+        }
+        .form-input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+        .form-input:focus {
+            border-color: #667eea;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        .form-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        .btn-submit {
+            flex: 1;
+            padding: 10px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        .btn-submit:hover {
+            background: #5568d3;
+        }
+        .btn-cancel {
+            flex: 1;
+            padding: 10px;
+            background: #f0f0f0;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #999;
+        }
+        .empty-state-icon {
+            font-size: 48px;
+            margin-bottom: 20px;
+            opacity: 0.5;
+        }
+
+        @media (max-width: 768px) {
+            .sidebar { width: 100%; height: auto; position: relative; }
+            .main-content { margin-left: 0; }
+            .top-bar { flex-direction: column; }
+        }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <div class="sidebar-logo">
+            <i class="bi bi-graph-up"></i> CRM 系统
+        </div>
+        <a href="{{ url_prefix }}/dashboard">
+            <i class="bi bi-speedometer2"></i> 仪表盘
+        </a>
+        <a href="{{ url_prefix }}/opportunities" class="active">
+            <i class="bi bi-briefcase"></i> 商机管理
+        </a>
+        <a href="{{ url_prefix }}/projects">
+            <i class="bi bi-diagram-3"></i> 项目管理
+        </a>
+        <div id="adminMenu" style="display: none;">
+            <a href="{{ url_prefix }}/users">
+                <i class="bi bi-people"></i> 用户管理
+            </a>
+        </div>
+        <a href="{{ url_prefix }}/logout" style="margin-top: 30px; border-top: 1px solid rgba(255, 255, 255, 0.2); padding-top: 20px;">
+            <i class="bi bi-box-arrow-right"></i> 退出登录
+        </a>
+    </div>
+
+    <div class="main-content">
+        <div class="top-bar">
+            <div class="top-bar-left">
+                <h2>商机管理</h2>
+            </div>
+            <div>
+                <button class="btn-new" onclick="openNewModal()">+ 新建商机</button>
+                <button class="logout-btn" onclick="logout()">退出</button>
+            </div>
+        </div>
+
+        <div id="oppList"></div>
+        <div id="emptyState" class="empty-state" style="display: none;">
+            <div class="empty-state-icon">📭</div>
+            <p>还没有商机，点击"新建商机"创建一个</p>
+        </div>
+    </div>
+
+    <!-- 新建/编辑模态框 -->
+    <div class="modal-overlay" id="formModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <span id="modalTitle">新建商机</span>
+                <button class="modal-close" onclick="closeModal()">&times;</button>
+            </div>
+            <form id="oppForm">
+                <div class="form-group">
+                    <label class="form-label">商机标题 *</label>
+                    <input type="text" class="form-input" id="title" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">客户名称 *</label>
+                    <input type="text" class="form-input" id="customer_name" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">预计金额 (元)</label>
+                    <input type="number" class="form-input" id="amount" value="0">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">描述</label>
+                    <textarea class="form-input" id="description" style="min-height: 80px;"></textarea>
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="btn-submit">保存</button>
+                    <button type="button" class="btn-cancel" onclick="closeModal()">取消</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 上线项目模态框 -->
+    <div class="modal-overlay" id="launchModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <span>上线项目</span>
+                <button class="modal-close" onclick="closeLaunchModal()">&times;</button>
+            </div>
+            <form id="launchForm">
+                <div class="form-group">
+                    <label class="form-label">项目名称 *</label>
+                    <input type="text" class="form-input" id="project_name" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">实际金额 (元)</label>
+                    <input type="number" class="form-input" id="actual_amount" value="0">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">上线日期</label>
+                    <input type="date" class="form-input" id="launch_date">
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="btn-submit">确认上线</button>
+                    <button type="button" class="btn-cancel" onclick="closeLaunchModal()">取消</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const URL_PREFIX = '{{ url_prefix }}';
+        let currentEditId = null;
+        let launchOppId = null;
+
+        async function loadOpportunities() {
+            const res = await fetch(`${URL_PREFIX}/api/opportunities`);
+            const opps = await res.json();
+
+            const list = document.getElementById('oppList');
+            const empty = document.getElementById('emptyState');
+
+            if (opps.length === 0) {
+                list.innerHTML = '';
+                empty.style.display = 'block';
+                return;
+            }
+
+            empty.style.display = 'none';
+            list.innerHTML = opps.map(opp => `
+                <div class="opp-card ${opp.status}">
+                    <div class="opp-header">
+                        <div>
+                            <div class="opp-title">${escapeHtml(opp.title)}</div>
+                            <div class="opp-customer">客户: ${escapeHtml(opp.customer_name)}</div>
+                        </div>
+                        <span class="opp-status status-${opp.status}">${getStatusLabel(opp.status)}</span>
+                    </div>
+                    <div class="opp-info">
+                        <div class="info-item">
+                            <div class="info-label">预计金额</div>
+                            <div>¥ ${(opp.amount || 0).toLocaleString()}</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">负责人</div>
+                            <div>${opp.username || '未分配'}</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">创建时间</div>
+                            <div>${new Date(opp.created_at).toLocaleDateString()}</div>
+                        </div>
+                    </div>
+                    ${opp.description ? `<p style="color: #666; font-size: 14px; margin-bottom: 15px;">${escapeHtml(opp.description)}</p>` : ''}
+                    <div class="opp-actions">
+                        ${opp.status === 'new' ? `
+                            <button class="btn-action btn-edit" onclick="editOpp(${opp.id}, '${escapeAttr(opp.title)}', '${escapeAttr(opp.customer_name)}', ${opp.amount}, '${escapeAttr(opp.description)}')">编辑</button>
+                            <button class="btn-action btn-launch" onclick="openLaunchModal(${opp.id})">上线</button>
+                        ` : ''}
+                        ${opp.status !== 'closed' ? `<button class="btn-action btn-delete" onclick="deleteOpp(${opp.id})">删除</button>` : ''}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function getStatusLabel(status) {
+            const labels = {
+                'new': '新建',
+                'online': '已上线',
+                'closed': '已关闭'
+            };
+            return labels[status] || status;
+        }
+
+        function openNewModal() {
+            currentEditId = null;
+            document.getElementById('oppForm').reset();
+            document.getElementById('modalTitle').textContent = '新建商机';
+            document.getElementById('formModal').classList.add('active');
+        }
+
+        function editOpp(id, title, customer, amount, description) {
+            currentEditId = id;
+            document.getElementById('title').value = title;
+            document.getElementById('customer_name').value = customer;
+            document.getElementById('amount').value = amount;
+            document.getElementById('description').value = description;
+            document.getElementById('modalTitle').textContent = '编辑商机';
+            document.getElementById('formModal').classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('formModal').classList.remove('active');
+            currentEditId = null;
+        }
+
+        function openLaunchModal(id) {
+            launchOppId = id;
+            document.getElementById('launchForm').reset();
+            document.getElementById('launch_date').valueAsDate = new Date();
+            document.getElementById('launchModal').classList.add('active');
+        }
+
+        function closeLaunchModal() {
+            document.getElementById('launchModal').classList.remove('active');
+            launchOppId = null;
+        }
+
+        document.getElementById('oppForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const data = {
+                title: document.getElementById('title').value,
+                customer_name: document.getElementById('customer_name').value,
+                amount: parseFloat(document.getElementById('amount').value) || 0,
+                description: document.getElementById('description').value
+            };
+
+            const url = currentEditId
+                ? `${URL_PREFIX}/api/opportunities/${currentEditId}`
+                : `${URL_PREFIX}/api/opportunities`;
+
+            const method = currentEditId ? 'PUT' : 'POST';
+
+            await fetch(url, {
+                method,
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            });
+
+            closeModal();
+            loadOpportunities();
+        });
+
+        document.getElementById('launchForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const data = {
+                project_name: document.getElementById('project_name').value,
+                actual_amount: parseFloat(document.getElementById('actual_amount').value) || 0,
+                launch_date: document.getElementById('launch_date').value
+            };
+
+            await fetch(`${URL_PREFIX}/api/opportunities/${launchOppId}/launch`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            });
+
+            closeLaunchModal();
+            loadOpportunities();
+        });
+
+        async function deleteOpp(id) {
+            if (!confirm('确定要删除这个商机吗？')) return;
+            await fetch(`${URL_PREFIX}/api/opportunities/${id}`, { method: 'DELETE' });
+            loadOpportunities();
+        }
+
+        function escapeHtml(text) {
+            const map = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' };
+            return text.replace(/[&<>"']/g, m => map[m]);
+        }
+
+        function escapeAttr(text) {
+            return text.replace(/'/g, "\\'");
+        }
+
+        function logout() {
+            window.location.href = `${URL_PREFIX}/logout`;
+        }
+
+        // 检查管理员
+        fetch(`${URL_PREFIX}/api/me`)
+            .then(r => r.json())
+            .then(d => {
+                if (d.user?.role === 'admin') {
+                    document.getElementById('adminMenu').style.display = 'block';
+                }
+            });
+
+        loadOpportunities();
+    </script>
+</body>
+</html>
