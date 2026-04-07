@@ -141,9 +141,9 @@ def login():
         else:
             if request.is_json:
                 return jsonify({'success': False, 'message': '用户名或密码错误'}), 401
-            return render_template('login_v2.html', url_prefix=URL_PREFIX, error='用户名或密码错误')
+            return render_template('login_simple.html', url_prefix=URL_PREFIX, error='用户名或密码错误')
 
-    return render_template('login_v2.html', url_prefix=URL_PREFIX, error=None)
+    return render_template('login_simple.html', url_prefix=URL_PREFIX, error=None)
 
 @app.route(URL_PREFIX + '/logout')
 def logout():
